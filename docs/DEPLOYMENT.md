@@ -1,5 +1,20 @@
 # Deployment Guide
 
+## Same-session ghost replay
+
+`/ghost-lap` uses the existing five-second Wuhan S1 onboard excerpt. L4 is
+the onboard lap; the 50% KR2 mesh represents L5 at equal elapsed time.
+Both sets of speed/RPM readings use the corresponding published AiM traces.
+Projection is illustrative: GPS direction is not body yaw, and the camera
+mount is not calibrated. The driver's anchor uncertainty remains +/-0.5 s.
+
+One local recording can instead supply two complete, same-direction passes.
+The driver checks both boundary frames; the local picker never uploads video.
+Missing position hides the ghost, and recorder-only RPM is unavailable from
+a GoPro. Cross-session and vision-only experiments are not shipped.
+Run `pnpm test:ghost-lap` and `QA_ORIGIN=<origin> node --test tests/ghost-lap.browser.mjs`;
+private-file checks are limited to loopback and never part of public smoke tests.
+
 ## Published sector replays
 
 In step 04 of the read-only sample at `/demo`, select Sector 1, 2 or 3 to

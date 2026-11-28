@@ -26,6 +26,7 @@ export type GoproAudit = {
   video_gps: GnssPositionPoint[];
   camera_imu?: Partial<Record<"ACCL" | "GYRO", CameraImuSeries>>;
   video_speed?: GoproSpeedPoint[];
+  video_positions?: GnssPositionPoint[];
 };
 
 /** GPSU is YYMMDDhhmmss.sss UTC, independent of local timezone or MP4 dates. */
@@ -127,13 +128,15 @@ export function consumeGpmfPacket(audit: GoproAudit, parsed: Stream, packet: Pic
     if (utc != null) audit.video_clock.push({ time_s: start, utc_s: utc, fix });
     // Optional local HUD samples, separate from the unchanged coarse sync payload.
     // Retain invalid rows as barriers so the HUD cannot interpolate across them.
-    if (audit.video_speed) {
-      if (audit.video_speed.length + rows.length > 400000) throw new Error("GPMF_SPEED_SAMPLE_LIMIT");
+    if (audit.video_speed || audit.video_positions) {
+      if ((audit.video_speed?.length ?? audit.video_positions?.length ?? 0) + rows.length > 400000) throw new Error("GPMF_SPEED_SAMPLE_LIMIT");
       for (const [index, row] of rows.entries()) {
         const lat = row[0] / scale[0], lon = row[1] / scale[1], speed = row[3] / scale[3] * 3.6;
         const valid = row.length === 5 && row.every((v: unknown) => typeof v === "number" && Number.isFinite(v))
           && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && speed >= 0 && speed <= 600;
-        audit.video_speed.push({ time_s: start + index * duration / rows.length, speed_kmh: valid ? speed : null, fix });
+        const time_s=start+index*duration/rows.length;
+        audit.video_speed?.push({ time_s, speed_kmh: valid ? speed : null, fix });
+        audit.video_positions?.push({time_s,lat:valid?lat:0,lon:valid?lon:0,speed_kmh:valid?speed:0,fix:valid?fix:0});
       }
     }
     // A 0.2 s boxcar summary limits aliasing and payload size. This is not a
@@ -167,7 +170,7 @@ export function validateMovie(movie: Movie): number {
 
 /** Sparse reads of MP4 sample tables and gpmd packets, never audio/video decoding. */
 export async function extractGoproTelemetry(file: Blob, options: {
-  signal?: AbortSignal; onProgress?: (fraction: number) => void; includeCameraImu?: boolean; includeGpsSpeed?: boolean;
+  signal?: AbortSignal; onProgress?: (fraction: number) => void; includeCameraImu?: boolean; includeGpsSpeed?: boolean; includeGpsPositions?:boolean;
 } = {}): Promise<GoproAudit> {
   const check = () => {
     options.signal?.throwIfAborted();
@@ -206,7 +209,7 @@ export async function extractGoproTelemetry(file: Blob, options: {
     sample_time_method: "MP4 gpmd CTS/timescale; uniform timing within each payload, not native per-sample hardware timestamps",
     speed_summary_method: "within-payload 0.2s boxcar; center timestamp; not a dynamics signal",
   }, video_clock: [], video_gps: [], ...(options.includeCameraImu ? { camera_imu: {} } : {}),
-  ...(options.includeGpsSpeed ? { video_speed: [] } : {}) };
+  ...(options.includeGpsSpeed ? { video_speed: [] } : {}), ...(options.includeGpsPositions ? {video_positions:[]} : {}) };
   let previousEnd = -1;
   for (const [index, packet] of packets.entries()) {
     check();
@@ -226,6 +229,7 @@ export async function extractGoproTelemetry(file: Blob, options: {
   audit.video_clock = audit.video_clock.filter((p) => p.time_s <= duration);
   audit.video_gps = audit.video_gps.filter((p) => p.time_s <= duration);
   if (audit.video_speed) audit.video_speed = audit.video_speed.filter((p) => p.time_s <= duration);
+  if (audit.video_positions) audit.video_positions = audit.video_positions.filter(p=>p.time_s<=duration);
   if (!audit.video_clock.some((p) => p.fix >= 3)) audit.summary.warnings.push("GOPRO_GPS_UTC_UNAVAILABLE");
   return audit;
 }

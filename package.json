@@ -6,6 +6,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "test:ghost-lap": "node --experimental-strip-types --test tests/ghost-lap.test.mjs",
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
     "build": "node scripts/run-public-build.mjs sites && node scripts/check-public-bundle.mjs dist/client",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
@@ -34,14 +35,15 @@
   "dependencies": {
     "drizzle-orm": "0.45.2",
     "gopro-telemetry": "1.2.11",
-    "mp4box": "0.5.2",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.25.0",
+    "mp4box": "0.5.2",
     "next": "16.2.6",
     "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "recharts": "^3.10.0"
+    "recharts": "^3.10.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
