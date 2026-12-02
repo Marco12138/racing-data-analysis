@@ -8,8 +8,10 @@ import { comparisonStart, comparisonVideoKey, parseVideoComparisons, seekCompari
   type ComparisonStart, type SavedVideoComparison } from "../lib/videoComparison";
 import { ReviewBoundaryCheck } from "./ReviewBoundaryCheck";
 import { TrackLandmarkEditor } from "./TrackLandmarkEditor";
+import { DriverGateNotebook } from "./DriverGateNotebook";
 import { GoproSpeedOverlay } from "./GoproSpeedOverlay";
 import { RepeatedPassSearch } from "./RepeatedPassSearch";
+import { WheelLandmarkReview } from "./WheelLandmarkReview";
 
 const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded border border-slate-600 px-3 py-2 text-sm text-slate-200 disabled:opacity-40";
 const input = "min-w-0 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white";
@@ -24,6 +26,7 @@ export function DriverVideoComparison() {
   const a = useRef<HTMLVideoElement>(null), b = useRef<HTMLVideoElement>(null);
   const [sides, setSides] = useState<[Side, Side]>([emptySide(), emptySide()]);
   const [interactive, setInteractive] = useState(false);
+  const [wheel, setWheel] = useState(false);
   const [sameLocation, setSameLocation] = useState(false), [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const [name, setName] = useState(""), [saved, setSaved] = useState<SavedVideoComparison[]>([]);
@@ -40,7 +43,10 @@ export function DriverVideoComparison() {
   const checkKey = JSON.stringify(sides.map(s => [s.url, s.start?.start_s]));
 
   // SSR can paint a file picker before its handler hydrates; do not accept a lost file selection.
-  useEffect(() => { queueMicrotask(() => setInteractive(true)); }, []);
+  useEffect(() => { queueMicrotask(() => {
+    setInteractive(true);
+    setWheel(new URLSearchParams(location.search).get("wheel") === "local");
+  }); }, []);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -121,6 +127,16 @@ export function DriverVideoComparison() {
   }
 
   return <section className="min-w-0 space-y-5" data-testid="driver-video-comparison" aria-busy={!interactive}>
+    <div className="flex flex-wrap gap-2" role="group" aria-label={zh ? "对照方式" : "Comparison mode"}>
+      {([false,true] as const).map(value => <button key={String(value)} disabled={!interactive} aria-pressed={wheel === value}
+        onClick={() => { stop(); setWheel(value); }}
+        className={button + (wheel === value ? " border-cyan-400 text-cyan-200" : "")}>
+        {value ? <Camera size={16}/> : <Play size={16}/>}
+        {value ? (zh ? "打开已核对的本地复盘包" : "Open a reviewed local study") : (zh ? "我的两段车载 · 地标对照" : "My two onboards · landmarks")}
+      </button>)}
+    </div>
+    {wheel && <WheelLandmarkReview />}
+    <div hidden={wheel} className="space-y-5">
     {!interactive && <p role="status" className="text-sm text-slate-400">{zh ? "视频控件加载中…" : "Loading video controls…"}</p>}
     <div className="grid min-w-0 gap-6 lg:grid-cols-2">{sides.map((side, index) => <div key={index} className="min-w-0 space-y-3" data-testid={`video-side-${index}`}>
       <label className="block text-xs text-slate-400">{zh ? `车手 ${index === 0 ? "A" : "B"}` : `Driver ${index === 0 ? "A" : "B"}`}
@@ -173,12 +189,15 @@ export function DriverVideoComparison() {
         <button className={button} onClick={() => { stop(); setSides(rows => rows.map(s => ({ ...s, start: null, keyframe: null })) as [Side, Side]); setSameLocation(false); setName(""); setReviewId("draft"); setMessage(""); }}>{zh ? "标记另一处" : "Mark another location"}</button>
       </div>
     </>}
+    {sides.every(s => s.url) && <DriverGateNotebook key={JSON.stringify(sides.map(s => s.url))}
+      pairKey={pairKey} players={[a, b]} labels={labels} durations={[sides[0].error ? 0 : durationA, sides[1].error ? 0 : durationB]} onSeek={seek}/>}
     {saved.length > 0 && <section className="border-t border-slate-700 pt-4"><h3 className="mb-2 text-sm font-semibold text-white">{zh ? "已保存的对照" : "Saved comparisons"}</h3>
       <ul className="divide-y divide-slate-800">{saved.map(row => <li key={row.id} className="flex items-center justify-between gap-3 py-2">
         <button className="min-w-0 break-words py-2 text-left text-sm text-cyan-200" onClick={() => restore(row)}><Check className="mr-2 inline" size={14} />{row.name}</button>
         <button className={button} aria-label={`${zh ? "删除" : "Delete"} ${row.name}`} onClick={() => { persist(saved.filter(r => r.id !== row.id)); if (reviewId === row.id) setReviewId("draft"); }}><Trash2 size={14} /></button>
       </li>)}</ul></section>}
     {message && <p role="status" className="text-sm text-amber-200">{message}</p>}
+    </div>
   </section>;
 }
 

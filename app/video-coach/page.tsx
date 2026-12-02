@@ -1,4 +1,5 @@
 import { VideoAnalysisWorkspace } from "@/frontend/components/VideoAnalysisWorkspace";
+import { WheelLandmarkReview } from "@/frontend/components/WheelLandmarkReview";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ export function generateMetadata() {
   };
 }
 
-export default function VideoCoachPage() {
+export default async function VideoCoachPage({ searchParams }: { searchParams: Promise<{ wheel?: string | string[] }> }) {
+  if ((await searchParams).wheel === "local") return <main className="mx-auto max-w-[1440px] px-3 py-3 sm:px-6"><WheelLandmarkReview focused /></main>;
   return <VideoAnalysisWorkspace />;
 }

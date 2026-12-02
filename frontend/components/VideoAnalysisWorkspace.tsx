@@ -5,6 +5,7 @@ import { Columns2, Scissors, Video } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { SiteNavigation } from "./SiteNavigation";
 import { DriverVideoComparison } from "./DriverVideoComparison";
+import { WheelStudyEntry } from "./WheelStudyEntry";
 import { VideoCoachExperiment } from "./VideoCoachExperiment";
 import Link from "next/link";
 
@@ -23,7 +24,7 @@ export function VideoAnalysisWorkspace() {
       </div>
     </header>
     <div id={`video-panel-${tab}`} role="tabpanel" aria-labelledby={`video-tab-${tab}`}>
-      {tab === "comparison" ? <DriverVideoComparison /> : <VideoCoachExperiment embedded />}
+      {tab === "comparison" ? <div className="space-y-5"><WheelStudyEntry /><DriverVideoComparison /></div> : <VideoCoachExperiment embedded />}
     </div>
   </main></>;
 }

@@ -1,0 +1,437 @@
+{
+  "version": 1,
+  "corner": [
+    "武汉 · 末弯",
+    "Wuhan · Final corner"
+  ],
+  "gates": [
+    [
+      "末弯前红线",
+      "Red stripe"
+    ],
+    [
+      "终点棋盘线",
+      "Finish stripe"
+    ]
+  ],
+  "landmark": [
+    "出口红色铺板",
+    "Red exit panel"
+  ],
+  "stations": [
+    {
+      "name": [
+        "末弯前红线",
+        "Red stripe"
+      ],
+      "kind": "wheel",
+      "role": "entry"
+    },
+    {
+      "name": [
+        "弯中 · 灯杆叠屋角",
+        "Mid-corner · pole at roof corner"
+      ],
+      "kind": "sight",
+      "role": "inner"
+    },
+    {
+      "name": [
+        "上路缘前白线",
+        "Stripe before the kerb"
+      ],
+      "kind": "wheel",
+      "role": "inner"
+    },
+    {
+      "name": [
+        "出弯第一条宽斜线",
+        "First wide exit stripe"
+      ],
+      "kind": "wheel",
+      "role": "exit"
+    },
+    {
+      "name": [
+        "终点棋盘线",
+        "Finish stripe"
+      ],
+      "kind": "wheel",
+      "role": "downstream"
+    }
+  ],
+  "drivers": [
+    {
+      "id": "A",
+      "start": 36.68665,
+      "step": 0.016683000000000447,
+      "times": [
+        [
+          1.918583,
+          1.935267
+        ],
+        [
+          36.98695,
+          37.020317
+        ],
+        [
+          42.826117,
+          42.8428
+        ]
+      ],
+      "wheel": 40.073367,
+      "crop": [
+        0.12,
+        0.48,
+        0.42,
+        0.42
+      ],
+      "quality": "clear",
+      "contact": "on",
+      "label": "A",
+      "apron": {
+        "enter": [
+          39.622917,
+          39.672967
+        ],
+        "leave": [
+          40.09005,
+          40.123417
+        ]
+      },
+      "readings": [
+        {
+          "band": [
+            36.98695,
+            37.020317
+          ],
+          "view": 37.003633,
+          "note": [
+            "左前轮过红线；作为本次弯段的起点，不等于开始刹车。",
+            "Left front at the stripe. Review starts here, not necessarily braking."
+          ]
+        },
+        {
+          "band": [
+            38.505133,
+            38.571867
+          ],
+          "view": 38.5385,
+          "note": [
+            "进站牌旁灯杆从右向左遮住小楼临赛道一面左上屋角。按相机读门，不判轮角。",
+            "Near pole covers the track-facing roof corner from right to left. Camera gate."
+          ],
+          "crop": [
+            0,
+            0.04,
+            0.32,
+            0.32
+          ],
+          "focus": [
+            123,
+            103,
+            12
+          ]
+        },
+        {
+          "band": [
+            39.506133,
+            39.556183
+          ],
+          "view": 39.5395,
+          "note": [
+            "左前轮仍在沥青上，正越过路缘前的单条白线。",
+            "The left front crosses the isolated stripe on asphalt, before the kerb."
+          ],
+          "drawing": {
+            "shoulder": [
+              337,
+              342,
+              332,
+              376
+            ],
+            "paint": [
+              130,
+              413,
+              300,
+              383
+            ],
+            "pickRadius": 3
+          }
+        },
+        {
+          "band": [
+            40.19015,
+            40.223517
+          ],
+          "view": 40.206833,
+          "note": [
+            "前轮已回到沥青上，正越过铺板后的第一条宽斜线。",
+            "Back on asphalt at the first broad diagonal stripe after the panel."
+          ],
+          "drawing": {
+            "shoulder": [
+              339,
+              356,
+              336,
+              387
+            ],
+            "paint": [
+              269,
+              259,
+              327,
+              350
+            ],
+            "pickRadius": 3
+          }
+        },
+        {
+          "band": [
+            42.826117,
+            42.8428
+          ],
+          "view": 42.8428,
+          "note": [
+            "已经过弯，棋盘线只用来复核出弯后是否还领先。",
+            "Downstream finish stripe; not the corner exit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "start": 36.38635,
+      "step": 0.016683000000000447,
+      "times": [
+        [
+          1.568233,
+          1.6016
+        ],
+        [
+          36.68665,
+          36.720017
+        ],
+        [
+          42.559183,
+          42.575867
+        ]
+      ],
+      "wheel": 39.773067,
+      "crop": [
+        0.14,
+        0.57,
+        0.42,
+        0.42
+      ],
+      "quality": "clear",
+      "contact": "edge",
+      "label": "B",
+      "apron": {
+        "enter": [
+          39.322617,
+          39.355983
+        ],
+        "leave": [
+          39.773067,
+          39.806433
+        ]
+      },
+      "readings": [
+        {
+          "band": [
+            36.68665,
+            36.720017
+          ],
+          "view": 36.703333,
+          "note": [
+            "左前轮过红线；作为本次弯段的起点，不等于开始刹车。",
+            "Left front at the stripe. Review starts here, not necessarily braking."
+          ]
+        },
+        {
+          "band": [
+            38.171467,
+            38.271567
+          ],
+          "view": 38.221517,
+          "note": [
+            "进站牌旁灯杆从右向左遮住小楼临赛道一面左上屋角。按相机读门，不判轮角。",
+            "Near pole covers the track-facing roof corner from right to left. Camera gate."
+          ],
+          "crop": [
+            0.04,
+            0.2,
+            0.33,
+            0.33
+          ],
+          "focus": [
+            203,
+            209,
+            12
+          ]
+        },
+        {
+          "band": [
+            39.18915,
+            39.2392
+          ],
+          "view": 39.222517,
+          "note": [
+            "左前轮仍在沥青上，正越过路缘前的单条白线。",
+            "The left front crosses the isolated stripe on asphalt, before the kerb."
+          ],
+          "drawing": {
+            "shoulder": [
+              387,
+              425,
+              385,
+              450
+            ],
+            "paint": [
+              170,
+              489,
+              352,
+              463
+            ],
+            "pickRadius": 3
+          }
+        },
+        {
+          "band": [
+            39.873167,
+            39.906533
+          ],
+          "view": 39.88985,
+          "note": [
+            "前轮已回到沥青上，正越过铺板后的第一条宽斜线。",
+            "Back on asphalt at the first broad diagonal stripe after the panel."
+          ],
+          "drawing": {
+            "shoulder": [
+              370,
+              437,
+              372,
+              469
+            ],
+            "paint": [
+              298,
+              351,
+              360,
+              448
+            ],
+            "pickRadius": 3
+          }
+        },
+        {
+          "band": [
+            42.559183,
+            42.575867
+          ],
+          "view": 42.575867,
+          "note": [
+            "已经过弯，棋盘线只用来复核出弯后是否还领先。",
+            "Downstream finish stripe; not the corner exit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "start": 36.6366,
+      "step": 0.016683000000000447,
+      "times": [
+        [
+          1.885217,
+          1.918583
+        ],
+        [
+          36.9369,
+          36.98695
+        ],
+        [
+          42.726017,
+          42.759383
+        ]
+      ],
+      "wheel": 40.006633,
+      "crop": [
+        0.13,
+        0.49,
+        0.42,
+        0.42
+      ],
+      "quality": "dark",
+      "contact": "unknown",
+      "label": "C",
+      "apron": null,
+      "readings": [
+        {
+          "band": [
+            36.9369,
+            36.98695
+          ],
+          "view": 36.953583,
+          "note": [
+            "夜间仍能辨认红线；无法精读胎边。",
+            "Red stripe readable; tyre edge unresolved in low light."
+          ]
+        },
+        {
+          "band": [
+            38.38835,
+            38.505133
+          ],
+          "view": 38.455083,
+          "note": [
+            "灯杆及屋角能辨认，遮住屋角的时间范围较宽。",
+            "Pole and roof visible; blur widens the crossing bracket."
+          ],
+          "crop": [
+            0.015,
+            0.095,
+            0.33,
+            0.33
+          ],
+          "focus": [
+            156,
+            134,
+            17
+          ]
+        },
+        {
+          "band": [
+            39.422717,
+            39.48945
+          ],
+          "view": 39.456083,
+          "note": [
+            "能数出这条白线；拖影使胎肩与路缘间距不可读。",
+            "Stripe identifiable; blur prevents shoulder or clearance readings."
+          ]
+        },
+        {
+          "band": [
+            40.073367,
+            40.1401
+          ],
+          "view": 40.106733,
+          "note": [
+            "能数出第一条宽斜线；不据此判断轮角。",
+            "First broad exit stripe identifiable; steering unresolved."
+          ]
+        },
+        {
+          "band": [
+            42.726017,
+            42.759383
+          ],
+          "view": 42.759383,
+          "note": [
+            "棋盘线能计时；不判断轮胎姿态。",
+            "Finish stripe usable for timing only."
+          ]
+        }
+      ]
+    }
+  ]
+}
