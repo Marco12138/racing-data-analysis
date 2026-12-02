@@ -10,6 +10,7 @@ import { comparisonVideoKey } from "../lib/videoComparison";
 import { createTrackProjection } from "../lib/driverComparison";
 import { driverClipWindow, requestDriverReview, type DriverBinding, type DriverCorner, type DriverSession, type DualDriverResult } from "../lib/dualDriverReview";
 import { SiteNavigation } from "./SiteNavigation";
+import { WheelStudyEntry } from "./WheelStudyEntry";
 import { DriverGpsNotice, DriverLapPairing, DualCornerVideo, dualButton, dualInput, useDriverGpsEvidence, type LocalDriverVideo } from "./DualDriverVideo";
 import { CornerTrajectoryOverlay } from "./CornerTrajectoryOverlay";
 import { driverTrajectory } from "../lib/cornerTrajectory";
@@ -114,8 +115,10 @@ export function DualDriverReview() {
     </section>;
   }
   return <><SiteNavigation /><main className="mx-auto min-w-0 max-w-[1440px] space-y-6 px-4 py-6 sm:px-8">
-    <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="flex items-center gap-2 text-2xl font-semibold"><GitCompareArrows />{zh ? "双车手遥测复盘" : "Two-driver telemetry review"}</h1>
+    <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="flex items-center gap-2 text-2xl font-semibold"><GitCompareArrows />{zh ? "双车手复盘" : "Two-driver comparison"}</h1>
       <Link className="text-sm text-cyan-300" href="/workspace">{zh ? "自由工作台" : "Free workspace"}</Link></header>
+    {step === 0 && <WheelStudyEntry ownFootage />}
+    <h2 className="text-lg font-semibold">{zh ? "双车手遥测复盘" : "Two-driver telemetry review"}</h2>
     <nav className="grid grid-cols-3 gap-2 lg:grid-cols-6" aria-label={zh ? "双车手六步复盘" : "Six-step driver comparison"}>{steps.map((s, i) => <button className={`${dualButton} ${step === i ? "border-yellow-400 text-yellow-300" : "text-slate-400"}`} key={i}
       aria-current={step === i ? "step" : undefined} disabled={busy || i > 0 && !result || i > 1 && !selectionCurrent || i > 2 && !paired} onClick={() => moveStep(i)}>{i + 1}. {s[zh ? 0 : 1]}</button>)}</nav>
     <section hidden={step !== 0} className="space-y-4">

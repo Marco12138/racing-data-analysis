@@ -16,6 +16,8 @@ test("six steps expose separate files, no fabricated metrics, and the free works
     const html = renderToStaticMarkup(h(m.I18nProvider, { initialLocale: locale }, h(m.DualDriverReview)));
     assert.equal((html.match(/type="file"/g) ?? []).length, 4);
     assert.match(html, /href="\/workspace"/);
+    assert.match(html, /href="\/compare\/sample"/);
+    assert.match(html, /href="\/video-coach#video-panel-comparison"/);
     assert.ok(html.includes(locale === "zh" ? "双车手遥测复盘" : "Two-driver telemetry review"));
     assert.doesNotMatch(html, /40\.326|variance_s2|theoretical|synthetic target/);
   }

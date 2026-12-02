@@ -9,8 +9,17 @@ const root=fileURLToPath(new URL("..",import.meta.url)), dir=mkdtempSync(`${root
 execFileSync(`${root}/node_modules/.bin/esbuild`,[`${root}/tests/fixtures/video-comparison-entry.tsx`,"--bundle","--format=esm","--platform=node","--jsx=automatic",
   "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
   "--external:react","--external:react-dom","--external:recharts","--external:lucide-react",`--outfile=${dir}/entry.mjs`],{stdio:"pipe"});
-const {WorkspaceTest,LandmarkTest,BoundaryTest,SpeedTest}=await import(pathToFileURL(`${dir}/entry.mjs`).href);
+const {WorkspaceTest,LandmarkTest,BoundaryTest,SpeedTest,localVideoEntry}=await import(pathToFileURL(`${dir}/entry.mjs`).href);
 after(()=>rmSync(dir,{recursive:true,force:true}));
+test("a wheel-review link renders its player loading state on first paint, not the empty file picker",async()=>{
+  for(const lang of ["zh","en"]){
+    const html=renderToStaticMarkup(await localVideoEntry(lang));
+    assert.match(html,/role="status"/);
+    assert.ok(html.includes(lang==="zh"?"正在读取本地片段":"Loading local excerpts"));
+    assert.doesNotMatch(html,/data-testid="driver-video-comparison"|type="file" disabled|No reviewed common gates/);
+    assert.match(html,/href="\/video-coach"/);
+  }
+});
 test("video workspace starts with two local files, not synthetic metrics",()=>{
   for(const locale of ["zh","en"]){
     const html=renderToStaticMarkup(createElement(WorkspaceTest,{locale}));
@@ -18,6 +27,7 @@ test("video workspace starts with two local files, not synthetic metrics",()=>{
     assert.equal((html.match(/type="file" disabled=""/g)??[]).length,2);
     assert.match(html,/aria-busy="true"/);
     assert.match(html,/data-testid="driver-video-comparison"/);
+    assert.match(html,/href="\/compare\/sample"/);
     assert.ok(html.includes(locale==="zh"?"双车手对照":"Two-driver comparison"));
     assert.ok(html.includes(locale==="zh"?"单圈实验":"Single-lap experiment"));
     assert.doesNotMatch(html,/<video|41\.055|GPS speed|racing-line trace/);

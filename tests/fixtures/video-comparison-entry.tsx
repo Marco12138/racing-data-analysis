@@ -3,7 +3,11 @@ import { VideoAnalysisWorkspace } from "../../frontend/components/VideoAnalysisW
 import { TrackLandmarkEditor } from "../../frontend/components/TrackLandmarkEditor";
 import { ReviewBoundaryCheck } from "../../frontend/components/ReviewBoundaryCheck";
 import { GoproSpeedDisplay } from "../../frontend/components/GoproSpeedOverlay";
+import VideoCoachPage from "../../app/video-coach/page";
 
+export async function localVideoEntry(locale:"zh"|"en"){
+  return <I18nProvider initialLocale={locale}>{await VideoCoachPage({searchParams:Promise.resolve({wheel:"local"})})}</I18nProvider>;
+}
 export function WorkspaceTest({ locale }: { locale: "zh" | "en" }) {
   return <I18nProvider initialLocale={locale}><VideoAnalysisWorkspace /></I18nProvider>;
 }
