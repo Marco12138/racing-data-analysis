@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BookOpen, Clapperboard, Gauge, GitCompareArrows, Info, Languages, ListChecks, Play } from "lucide-react";
+import { Activity, BookOpen, Clapperboard, Gauge, GitCompareArrows, Info, Languages, Layers, ListChecks, Play } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 
 const destinations = [
@@ -10,6 +10,7 @@ const destinations = [
   { href: "/compare", zh: "双车手复盘", en: "Driver comparison", icon: GitCompareArrows },
   { href: "/workspace", zh: "遥测分析", en: "Telemetry", icon: Activity },
   { href: "/video-coach", zh: "视频分析", en: "Video", icon: Clapperboard },
+  { href: "/ghost-lap", zh: "幽灵车单圈分析", en: "Ghost lap", icon: Layers },
   { href: "/methods", zh: "模型介绍", en: "Methods", icon: BookOpen },
   { href: "/about", zh: "项目介绍", en: "About", icon: Info },
 ];
