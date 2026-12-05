@@ -5,7 +5,7 @@ import { selectCornerWindow } from "./selectedCorner";
 import type { VideoSyncCalibration } from "./videoTelemetrySync";
 import type { XrkAnalysis } from "./xrkAnalysisApi";
 
-export type RecommendedSeed = { id: string; name: string; sourceLap: number; videoStart: number; key: string };
+export type RecommendedSeed = { id: string; name: string; sourceLap: number; videoStart: number; focusSession?: number; key: string };
 export type RecommendedCoachEvidence = {
   id: string; name: string; comparison: CornerCoachComparison | null;
   videoConfirmed: boolean; contextComplete: boolean;
@@ -26,7 +26,7 @@ export function recommendedCoachSeed(analysis: XrkAnalysis, review: ReviewSelect
     if (focus < start || focus > start + 5) continue;
     const videoStart = start + anchor.offset_ms / 1000;
     if (!selectCornerWindow(videoStart, anchor, video, analysis.video_sync.lap_video_ranges)) continue;
-    return { id: review.id, name: review.name, sourceLap: anchor.target_lap, videoStart,
+    return { id: review.id, name: review.name, sourceLap: anchor.target_lap, videoStart, focusSession:focus,
       key: JSON.stringify([analysis.inspection_id, review.id, review.entry, review.exit, review.focus, start, anchors, video]) };
   }
   return null;

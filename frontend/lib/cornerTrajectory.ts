@@ -63,6 +63,12 @@ function lapTrace(analysis: XrkAnalysis, lap: number): Raw[] {
   const track = analysis.track;
   return !track ? [] : track.reference_lap === lap ? track.reference : track.target_lap === lap ? track.target : [];
 }
+/** Continuous, registered lap geometry for an existing reviewed candidate. */
+export function registeredReplayTrace(analysis: XrkAnalysis, row: CornerLap) {
+  const shift=acceptedShift(row.registration);
+  return shift && row.status==="candidate" && row.quality.analysis_eligible
+    ? continuousPath(lapTrace(analysis,row.lap),shift,[]) : [];
+}
 export function coachTrajectory(analysis: XrkAnalysis, pair: CornerCoachComparison, flags: GPSWindow[] = []): Trajectory {
   if (pair.status !== "available") return {ok: false, reason: "pair"};
   if (!analysis.capabilities.gps || analysis.channel_provenance?.speed?.source !== "gps_receiver") return {ok: false, reason: "gps"};

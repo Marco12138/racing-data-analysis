@@ -14,6 +14,8 @@ import { CornerCoachComparison } from "./CornerCoachComparison";
 import { coachTrajectory } from "../lib/cornerTrajectory";
 import { publishedPlaybackBounds } from "../lib/publishedVideoReview";
 import { ReviewPauseButton } from "./ReviewPauseButton";
+import { ReviewStationControls } from "./ReviewStationControls";
+import { recommendedGates } from "../lib/recommendedGates";
 
 export function PublishedGuidedReview() {
   const { locale } = useI18n(), zh = locale === "zh";
@@ -134,7 +136,21 @@ function PublishedCoachExplorer({ section, data }: { section: PublishedCoachSect
   const register = useCallback((index: number, el: HTMLVideoElement | null) => { players.current[index] = el; }, []);
   const rows = [left, right].map(lap => laps.find(l => l.lap === lap));
   const clips = rows.map(row => data.review.clips.find(c => c.sector_id === section.id && c.lap === row?.lap));
-  const domains = cornerTelemetryDomains(rows), limit = Math.max(...rows.map(r => r?.elapsed_s ?? 0));
+  const stationStop=useRef<[number,number]|null>(null);
+  const [gateMode,setGateMode]=useState(false);
+  const plan=useMemo(()=>{
+    const source=section.result.laps.find(r=>r.lap===section.result.source_lap);
+    const side=(n:number|undefined)=>{const row=section.result.laps.find(r=>r.lap===n);
+      const c=data.review.clips.find(x=>x.lap===n&&x.sector_id===section.id);
+      return row&&c&&!c.gps_warning&&!section.gps_flagged_laps.includes(row.lap)?{row,min:0,max:c.duration_s,offset:-c.telemetry_start_s}:null;};
+    const a=side(left),b=side(right);
+    return a&&b?recommendedGates(data.analysis,source,(section.result.start_session_s+section.result.end_session_s)/2,[a,b],
+      data.review.clips.filter(c=>c.gps_warning).map(c=>({lap:c.lap,start:c.telemetry_start_s-.5,end:c.telemetry_start_s+c.duration_s+.5}))):null;
+  },[data,section,left,right]);
+  const targets=()=>rows.map((row,i)=>{const bounds=row&&clips[i]?publishedPlaybackBounds(row.start_session_s!-clips[i]!.telemetry_start_s,row.end_session_s!-clips[i]!.telemetry_start_s):[NaN,NaN];
+    return {video:players.current[i],start:bounds[0],end:bounds[1]};});
+  const scope=gateMode&&plan?.readings?plan.readings:rows;
+  const domains = cornerTelemetryDomains(scope), limit = Math.max(...scope.map(r => r?.elapsed_s ?? 0));
   async function replay() {
     setError(false);
     try {
@@ -150,15 +166,12 @@ function PublishedCoachExplorer({ section, data }: { section: PublishedCoachSect
     <div className="space-y-2 text-sm leading-6 text-cyan-100" data-testid={`published-recommendation-${section.id}`}>{coachObservation(evidence, zh).map(line => <p key={line}>{line}</p>)}</div>
     <CornerCandidateNavigation laps={laps.filter(r => r.lap !== left)} selectedLap={right ?? null} sourceLap={section.result.source_lap} onSelect={lap => pair(left, lap)} />
     <div className="grid min-w-0 gap-5 lg:grid-cols-2" data-testid="review-media-grid">{rows.map((row, i) => row && clips[i] && <figure key={`${left}-${right}-${i}`} className="contents" aria-label={`L${row.lap}`}>
-      <PublishedClip clip={clips[i]!} row={row} domains={domains} elapsedLimit={limit} index={i} onVideo={register} active muted={audio !== i} onAudio={setAudio} onError={() => setError(true)}
+      <PublishedClip clip={clips[i]!} row={row} domains={domains} elapsedLimit={limit} index={i} onVideo={register} active muted={audio !== i} onAudio={setAudio} onError={() => setError(true)} stationStop={stationStop} stationRow={scope[i]}
         caption={<h4 className="mb-2 font-semibold">L{row.lap} · {row.elapsed_s!.toFixed(3)}s · {zh ? "共同空间区段" : "Shared spatial section"}</h4>}
         notice={section.gps_flagged_laps.includes(row.lap) && <p className="mt-2 text-sm text-amber-200">{zh ? "GPS 异常候选：保留显示，不参与最快开法判断。" : "GPS-inconsistent candidate: visible, but excluded from best-technique ranking."}</p>} />
     </figure>)}
-    <div className="order-2 col-span-full flex flex-wrap gap-2" data-testid="review-playback-controls"><button onClick={() => void replay()} className="inline-flex min-h-10 items-center gap-2 rounded border border-cyan-500 px-3 text-cyan-200"><Play size={16} />{zh ? "共同入口并排重播" : "Replay from common entry"}</button>
-      <ReviewPauseButton className="inline-flex min-h-10 items-center gap-2 rounded border border-slate-600 px-3 disabled:opacity-40" onError={() => setError(true)} getTargets={() => rows.map((row, i) => {
-        const bounds = row && clips[i] ? publishedPlaybackBounds(row.start_session_s! - clips[i]!.telemetry_start_s, row.end_session_s! - clips[i]!.telemetry_start_s) : [NaN, NaN];
-        return { video: players.current[i], start: bounds[0], end: bounds[1] };
-      })} />
+    <div className="order-2 col-span-full flex flex-wrap gap-2" data-testid="review-playback-controls">{plan?<ReviewStationControls key={left+":"+right} plan={plan} getTargets={targets} stop={stationStop} onScope={setGateMode} onError={()=>setError(true)}/>:<><button onClick={() => void replay()} className="inline-flex min-h-10 items-center gap-2 rounded border border-cyan-500 px-3 text-cyan-200"><Play size={16} />{zh ? "共同入口并排重播" : "Replay from common entry"}</button>
+      <ReviewPauseButton className="inline-flex min-h-10 items-center gap-2 rounded border border-slate-600 px-3 disabled:opacity-40" onError={() => setError(true)} getTargets={targets} /></>}
       {[0, 1, null].map((side, i) => <button key={i} aria-pressed={audio === side} onClick={() => setAudio(side)} className={`inline-flex min-h-10 items-center gap-2 rounded border px-3 text-sm ${audio === side ? "border-cyan-400 text-cyan-200" : "border-slate-600"}`}>{side === null ? <VolumeX size={16} /> : <Volume2 size={16} />}{side === null ? (zh ? "静音" : "Mute") : `L${rows[side]?.lap} ${zh ? "声音" : "audio"}`}</button>)}
     </div></div>
     {error && <p role="alert" className="text-sm text-amber-200">{zh ? "播放失败，可使用原生播放器重试。" : "Playback failed; retry with native video controls."}</p>}

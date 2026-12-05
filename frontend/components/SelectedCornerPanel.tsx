@@ -15,6 +15,8 @@ import { GoproSpeedOverlay } from "./GoproSpeedOverlay";
 import { ReviewGpsNotice } from "./ReviewGpsNotice";
 import { ReviewAudioControl } from "./ReviewAudioControl";
 import { ReviewPauseButton } from "./ReviewPauseButton";
+import { ReviewStationControls, type StopOverride } from "./ReviewStationControls";
+import { recommendedGates } from "../lib/recommendedGates";
 import { CornerCandidateNavigation, SelectedCornerTelemetry } from "./SelectedCornerTelemetry";
 import { CornerCoachComparison } from "./CornerCoachComparison";
 import { coachTrajectory } from "../lib/cornerTrajectory";
@@ -80,6 +82,7 @@ export function CornerWorkspace({ analysis, file, url, duration, anchors, onResu
   const [audio, setAudio] = useState<number | null>(0);
   useEffect(() => { onResult?.(groupCurrent ? result : ungrouped); }, [groupCurrent, result, ungrouped, onResult]);
   const sourcePlayer = useRef<HTMLVideoElement>(null), targetPlayer = useRef<HTMLVideoElement>(null);
+  const stationStop=useRef<[number,number]|null>(null);
   const abort = useRef<AbortController | null>(null), visualAbort = useRef<AbortController | null>(null);
   const identity = useMemo(() => reviewVideoIdentity(file, duration), [file, duration]);
   const gps = useMemo(() => parseReviewGpsEvidence(gpsRaw, identity), [gpsRaw, identity]);
@@ -88,11 +91,20 @@ export function CornerWorkspace({ analysis, file, url, duration, anchors, onResu
   const leftLap = reviewPair?.left ?? sourceLap;
   const sourceRow = result?.laps.find(l => l.lap === leftLap);
   const candidates = result ? browsableCornerLaps(result.laps, anchor, duration, anchors) : [];
-  const domains = useMemo(() => cornerTelemetryDomains([sourceRow, active]), [sourceRow, active]);
-  const elapsedLimit = Math.max(sourceRow?.elapsed_s ?? 0, active?.elapsed_s ?? 0, 1);
+  const [gateMode,setGateMode]=useState(false);
   const activeWindow = active ? cornerVideoWindow(active, anchor, duration, anchors) : null;
   const selectionWindow = useMemo(() => result ? { start: result.start_session_s + anchor.offset_ms / 1000, end: result.end_session_s + anchor.offset_ms / 1000 } : null, [result, anchor.offset_ms]);
   const sourceWindow = useMemo(() => sourceRow ? cornerVideoWindow(sourceRow, anchor, duration, anchors) : null, [sourceRow, anchor, duration, anchors]);
+  const gatePlan=useMemo(()=>{
+    const src=result?.laps.find(r=>r.lap===sourceLap);
+    if(!preset||!visible||!fullInterval||!src||!sourceRow||!active||[src,sourceRow,active].some(r=>verdicts[r.lap]==="no")||!sourceWindow)return null;
+    const other=cornerVideoWindow(active,anchor,duration,anchors);if(!other)return null;
+    const flags=[src,sourceRow,active].flatMap(r=>(gps?.segments??[]).filter(g=>g.status==="gps_inconsistent").map(g=>({lap:r.lap,start:g.session_range_s[0]-.5,end:g.session_range_s[1]+.5})));
+    return recommendedGates(analysis,src,preset.focusSession??NaN,[{row:sourceRow,offset:sourceWindow.offset,min:0,max:duration},{row:active,offset:other.offset,min:0,max:duration}],flags);
+  },[preset,visible,fullInterval,result,sourceLap,sourceRow,active,verdicts,sourceWindow,anchor,duration,anchors,gps,analysis]);
+  const leftData=gateMode?gatePlan?.readings?.[0]??sourceRow:sourceRow,rightData=gateMode?gatePlan?.readings?.[1]??active:active;
+  const domains=useMemo(()=>cornerTelemetryDomains([leftData,rightData]),[leftData,rightData]);
+  const elapsedLimit=Math.max(leftData?.elapsed_s??0,rightData?.elapsed_s??0,1);
   const flagged = useCallback((row: CornerLap) => {
     const clip = cornerVideoWindow(row, anchor, duration, anchors);
     return clip && reviewGpsOverlaps(gps, clip.start - .5, clip.end + .5, clip.offset).some(s => s.status === "gps_inconsistent");
@@ -165,7 +177,7 @@ export function CornerWorkspace({ analysis, file, url, duration, anchors, onResu
     if (!sourcePlayer.current) return;
     return observeVideoClock(sourcePlayer.current, s => {
       setNow(s.time_s);
-      if (sourceWindow && s.time_s >= (fullInterval ? sourceWindow.end : sourceWindow.start + 5)) sourcePlayer.current?.pause();
+      if (sourceWindow && s.time_s >= (stationStop.current?.[0] ?? (fullInterval ? sourceWindow.end : sourceWindow.start + 5))) sourcePlayer.current?.pause();
     });
   }, [sourceWindow, fullInterval, leftLap]);
 
@@ -276,17 +288,17 @@ export function CornerWorkspace({ analysis, file, url, duration, anchors, onResu
           <ReviewGpsNotice fingerprint={analysis.file_fingerprint} video={identity} start={sourceWindow.start} end={sourceWindow.end} offset={sourceWindow.offset} />
         }
       </div>
-      {sourceRow && sourceWindow && <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={sourceRow} videoTime={now} videoStart={sourceWindow.start} confirmed={leftLap === sourceLap || verdicts[leftLap] === "yes"} domains={domains} elapsedLimit={elapsedLimit} active={visible} /></div>}
-      {activeWindow && active && <CornerPlayer key={`${selectedLap}:${activeWindow.start}:${fullInterval}`} audible={audio === 1} file={file} url={url} start={activeWindow.start} end={fullInterval ? activeWindow.end : activeWindow.start + 5} playerRef={targetPlayer} label={`L${selectedLap} · ${rightRole}`}
-        row={active} confirmed={active.lap === sourceLap || verdicts[active.lap] === "yes"} domains={domains} elapsedLimit={elapsedLimit} visible={visible}>
+      {leftData && sourceWindow && <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={leftData} videoTime={now} videoStart={leftData.start_session_s!+sourceWindow.offset} confirmed={leftLap === sourceLap || verdicts[leftLap] === "yes"} domains={domains} elapsedLimit={elapsedLimit} active={visible} /></div>}
+      {activeWindow && active && <CornerPlayer key={`${selectedLap}:${activeWindow.start}:${fullInterval}`} audible={audio === 1} file={file} url={url} start={activeWindow.start} end={fullInterval ? activeWindow.end : activeWindow.start + 5} stationStop={stationStop} playerRef={targetPlayer} label={`L${selectedLap} · ${rightRole}`}
+        row={rightData??active} telemetryStart={(rightData??active).start_session_s!+activeWindow.offset} confirmed={active.lap === sourceLap || verdicts[active.lap] === "yes"} domains={domains} elapsedLimit={elapsedLimit} visible={visible}>
         <ReviewGpsNotice fingerprint={analysis.file_fingerprint} video={identity} start={activeWindow.start} end={activeWindow.end} offset={activeWindow.offset} />
       </CornerPlayer>}
     {activeWindow && <div className="order-2 col-span-full space-y-3" data-testid="review-playback-controls">
       <ReviewAudioControl value={audio} onChange={setAudio} labels={[`L${leftLap}`, `L${selectedLap}`]} />
-      <div className="flex flex-wrap items-center gap-3"><button className={button} onClick={() => void playPair()}><Play size={16} />{zh ? "并排重播" : "Replay pair"}</button>
+      <div className="flex flex-wrap items-center gap-3">{gatePlan&&sourceWindow?<ReviewStationControls key={leftLap+":"+selectedLap} plan={gatePlan} stop={stationStop} onScope={setGateMode} getTargets={()=>[sourceWindow,activeWindow].map((clip,i)=>({video:i?targetPlayer.current:sourcePlayer.current,start:clip.start,end:clip.end}))} onError={()=>setError("VIDEO_PLAYBACK_UNAVAILABLE")}/>:<><button className={button} onClick={() => void playPair()}><Play size={16} />{zh ? "并排重播" : "Replay pair"}</button>
         <ReviewPauseButton className={button} onError={() => setError("VIDEO_PLAYBACK_UNAVAILABLE")} getTargets={() => [sourceWindow, activeWindow].map((clip, i) => ({
           video: i ? targetPlayer.current : sourcePlayer.current, start: clip?.start ?? NaN, end: clip ? (fullInterval ? clip.end : clip.start + 5) : NaN,
-        }))} />
+        }))} /></>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={fullInterval} onChange={e => { sourcePlayer.current?.pause(); targetPlayer.current?.pause(); setFullInterval(e.target.checked); }} />{zh ? "播放完整相同空间区段" : "Play full common spatial interval"}</label></div>
       <p className="text-xs text-slate-400">{zh ? "默认播放完整相同空间区段。计时按同一对 GPS 空间门；两侧同时起播，不拉伸视频，也不保证逐帧处于同一位置。" : "Defaults to the full common spatial interval. Timing uses the same GPS gates; playback is simultaneous, not time-warped or position-locked."}</p>
     </div>}
@@ -319,14 +331,14 @@ export function CornerWorkspace({ analysis, file, url, duration, anchors, onResu
   </div>;
 }
 
-function CornerPlayer({ file, url, start, end, label, playerRef, audible, row, confirmed, domains, elapsedLimit, visible, children }: {
+function CornerPlayer({ file, url, start, end, label, playerRef, audible, row, confirmed, domains, elapsedLimit, visible, children, stationStop,telemetryStart }: {
   file: File; url: string; start: number; end: number; label: string; playerRef: React.RefObject<HTMLVideoElement | null>; audible: boolean;
-  row: CornerLap; confirmed: boolean; domains: Record<"speed" | "rpm", [number, number]>; elapsedLimit: number; visible: boolean; children: React.ReactNode;
+  row: CornerLap; confirmed: boolean; domains: Record<"speed" | "rpm", [number, number]>; elapsedLimit: number; visible: boolean; children: React.ReactNode; stationStop?:StopOverride;telemetryStart?:number;
 }) {
   const [time, setTime] = useState(start);
-  useEffect(() => { const player = playerRef.current; if (!player) return; return observeVideoClock(player, s => { setTime(s.time_s); if (s.time_s >= end) player.pause(); }); }, [playerRef, end]);
+  useEffect(() => { const player = playerRef.current; if (!player) return; return observeVideoClock(player, s => { setTime(s.time_s); if (s.time_s >= (stationStop?.current?.[1]??end)) player.pause(); }); }, [playerRef, end, stationStop]);
   return <><div className="order-1 min-w-0" data-testid="review-media"><h4 className="mb-2 text-sm text-amber-200">{label}</h4><div className="relative"><video ref={playerRef} src={url} muted={!audible} controls playsInline preload="metadata" className="aspect-video w-full bg-black" onLoadedMetadata={e => { e.currentTarget.currentTime = start; }} /><GoproSpeedOverlay file={file} time={time} /></div>{children}</div>
-    <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={row} videoTime={time} videoStart={start} confirmed={confirmed} domains={domains} elapsedLimit={elapsedLimit} active={visible} /></div>
+    <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={row} videoTime={time} videoStart={telemetryStart??start} confirmed={confirmed} domains={domains} elapsedLimit={elapsedLimit} active={visible} /></div>
   </>;
 }
 
