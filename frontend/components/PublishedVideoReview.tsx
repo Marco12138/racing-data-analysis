@@ -81,11 +81,11 @@ export function PublishedVideoReview({ review, active = true }: { review: Review
 }
 
 /** The excerpt clock starts at zero; its own GPS5 samples follow presented frames and seeks. */
-export function PublishedClip({ clip, index, onVideo, active, muted, onAudio, onError, row, domains, elapsedLimit, caption, notice }: {
+export function PublishedClip({ clip, index, onVideo, active, muted, onAudio, onError, row, domains, elapsedLimit, caption, notice, stationStop, stationRow }: {
   clip: Review["clips"][number]; index: number; onVideo: (index: number, el: HTMLVideoElement | null) => void; active: boolean;
   muted: boolean; onAudio: (index: number | null) => void; onError: () => void;
   row?: CornerLap; domains?: Record<"speed" | "rpm", [number, number]>; elapsedLimit?: number;
-  caption?: ReactNode; notice?: ReactNode;
+  caption?: ReactNode; notice?: ReactNode; stationStop?: import("./ReviewStationControls").StopOverride; stationRow?:CornerLap;
 }) {
   const video = useRef<HTMLVideoElement>(null), [time, setTime] = useState(0);
   const data = publishedClipMedia(clip, media);
@@ -99,14 +99,15 @@ export function PublishedClip({ clip, index, onVideo, active, muted, onAudio, on
     if (!el) return;
     const stop = observeVideoClock(el, sample => {
       setTime(sample.time_s);
-      if (row && sample.time_s > playbackEnd) {
+      const end=stationStop?.current?.[index]??playbackEnd;
+      if (row && sample.time_s > end+.0005) {
         el.pause();
-        el.currentTime = playbackEnd;
+        el.currentTime = end;
         setTime(el.currentTime);
       }
     });
     return () => { stop(); el.pause(); };
-  }, [row, playbackEnd]);
+  }, [row, playbackEnd, stationStop, index]);
   useEffect(() => { if (!active) video.current?.pause(); }, [active]);
   const reading = goproSpeedAt(data?.points ?? [], time);
   return <><div className="order-1 min-w-0" data-testid="review-media">
@@ -121,7 +122,7 @@ export function PublishedClip({ clip, index, onVideo, active, muted, onAudio, on
         if (el && el.muted !== muted) onAudio(el.muted ? null : index);
       }} />
     <GoproSpeedDisplay reading={reading} status={reading.reason} time={time} published />
-  </div>{notice}</div>{row && domains && <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={row} videoTime={time}
-    videoStart={row.start_session_s! - clip.telemetry_start_s} confirmed={false} publishedEstimate
+  </div>{notice}</div>{row && domains && <div className="order-3 min-w-0" data-testid="review-telemetry"><SelectedCornerTelemetry row={stationRow??row} videoTime={time}
+    videoStart={(stationRow??row).start_session_s! - clip.telemetry_start_s} confirmed={false} publishedEstimate
     domains={domains} elapsedLimit={elapsedLimit ?? row.elapsed_s!} active={active} /></div>}</>;
 }
