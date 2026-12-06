@@ -11,13 +11,41 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 mkdirSync(`${root}/tmp`, { recursive: true });
 const dir = mkdtempSync(`${root}/tmp/published-guide-test-`);
 execFileSync(`${root}/node_modules/.bin/esbuild`, [`${root}/tests/fixtures/published-guided-entry.tsx`, "--bundle", "--format=esm", "--platform=node", "--jsx=automatic", "--external:react", "--external:react-dom", "--external:lucide-react", "--external:recharts", `--outfile=${dir}/entry.mjs`], { stdio: "pipe" });
-const { PublishedGuideTest, publishedCoachEvidence, coachObservation, loadPublishedCoach, cornerTelemetryTime, cornerChannelAt, publishedPlaybackBounds } = await import(pathToFileURL(`${dir}/entry.mjs`).href);
+const { PublishedGuideTest, publishedCoachEvidence, coachObservation, loadPublishedCoach, cornerTelemetryTime, cornerChannelAt, publishedPlaybackBounds, recommendedGates } = await import(pathToFileURL(`${dir}/entry.mjs`).href);
 after(() => rmSync(dir, { recursive: true, force: true }));
 const source = readFileSync(`${root}/public/demo/reviewed-real-session.json`, "utf8");
 const analysis = JSON.parse(source).analysis;
 const evidence = JSON.parse(readFileSync(`${root}/public/demo/coach-evidence.json`, "utf8"));
 const data = { analysis, review: analysis.video_review, evidence };
 const render = (step, locale = "zh") => renderToStaticMarkup(createElement(PublishedGuideTest, { locale, data, step }));
+function sectorTwoGates(){
+  const section=evidence.sections[1],result=section.result,src=result.laps.find(r=>r.lap===result.source_lap);
+  const sides=[4,5].map(lap=>{const clip=data.review.clips.find(c=>c.lap===lap&&c.sector_id===section.id);
+    return {row:result.laps.find(r=>r.lap===lap),offset:-clip.telemetry_start_s,min:0,max:clip.duration_s};});
+  return {src,sides,focus:(result.start_session_s+result.end_session_s)/2};
+}
+test("a real corner uses independent video crossings and readings; a cropped next exit stays disabled",()=>{
+  const {src,sides,focus}=sectorTwoGates(),plan=recommendedGates(analysis,src,focus,sides);
+  assert.equal(plan.type,"corner");
+  assert.deepEqual(plan.stations.map(g=>g.kind).filter(Boolean),["entry","middle","exit","after","nextEntry"]);
+  assert.notEqual(plan.stations[0].times[0],plan.stations[0].times[1]);
+  for(const [j,s] of sides.entries())for(const [i,g] of plan.stations.entries()){
+    assert.ok(g.times[j]>=0&&g.times[j]<=s.max);
+    if(i)assert.ok(g.times[j]>plan.stations[i-1].times[j]);
+    for(const channel of ["speed","rpm"])assert.ok(cornerChannelAt(plan.readings[j].telemetry,g.times[j]-s.offset,channel)>0);
+  }
+  const full=recommendedGates(analysis,src,focus,sides.map(s=>({...s,min:0,max:400,offset:23.464})));
+  assert.equal(full.stations.at(-1).kind,"nextExit");
+});
+test("same lap, rejected registration or a GPS flag at the focus never enables a corner gate",()=>{
+  const {src,sides,focus}=sectorTwoGates();
+  assert.equal(recommendedGates(analysis,src,focus,[sides[0],sides[0]]),null);
+  assert.equal(recommendedGates(analysis,{...src,registration:null},focus,sides),null);
+  assert.equal(recommendedGates(analysis,src,focus,sides,[{lap:src.lap,start:focus-.01,end:focus+.01}]),null);
+  const section=recommendedGates(analysis,src,-100,sides);
+  assert.equal(section.type,"section");
+  assert.deepEqual(section.stations.map(g=>g.kind).filter(Boolean),["entry","middle","exit"]);
+});
 function playbackTarget(time, start, end, options = {}) {
   const video = { paused: true, ended: false, readyState: 4, plays: 0, pauses: 0,
     get currentTime() { return time; }, set currentTime(_) { throw Error("Resume must not seek"); },
