@@ -11,6 +11,7 @@ import { ReviewSteps, GuidedOverview } from "./GuidedReview";
 import { PublishedClip } from "./PublishedVideoReview";
 import { CornerCandidateNavigation } from "./SelectedCornerTelemetry";
 import { CornerCoachComparison } from "./CornerCoachComparison";
+import { PublishedCornerStills } from "./PublishedCornerStills";
 import { coachTrajectory } from "../lib/cornerTrajectory";
 import { publishedPlaybackBounds } from "../lib/publishedVideoReview";
 import { ReviewPauseButton } from "./ReviewPauseButton";
@@ -176,6 +177,7 @@ function PublishedCoachExplorer({ section, data }: { section: PublishedCoachSect
     </div></div>
     {error && <p role="alert" className="text-sm text-amber-200">{zh ? "播放失败，可使用原生播放器重试。" : "Playback failed; retry with native video controls."}</p>}
     <p className="text-xs text-slate-400">{zh ? "原短片各5秒；共同空间门位于片段内，实际对照时长按各圈过门时刻计算，不把5秒当作区段圈速。两侧不拉伸，速度/RPM跟随各自时间。" : "Original excerpts are 5s; shared gates lie inside them. Section time comes from each lap's gate crossings, not the fixed clip duration. Videos are not stretched; speed/RPM use each side's clock."}</p>
+    <PublishedCornerStills key={left+":"+right} data={data} section={section} laps={[left,right]} zh={zh} />
     <CornerCoachComparison comparison={comparison} trajectory={trajectory} clips={sceneClips} onReview={pair} playable={laps.length >= 2} />
   </section>;
 }

@@ -29,11 +29,15 @@ test("public S2: shared gates, independent media clocks and telemetry, candidate
         const clip=analysis.video_review.clips.find(c=>c.lap===lap&&c.url.includes("sector-2-"));
         const clock=clip.telemetry_start_s+(await frames())[i].t;
         await page.waitForFunction(({selector,clock})=>{const n=document.querySelector(selector),t=n?.getAttribute("data-session-time");return t&&Math.abs(Number(t)-clock)<.035;},{selector:'[data-testid="corner-live-L'+lap+'"]',clock});
-        const t=+(await node.getAttribute("data-session-time")),grid=analysis.top_laps_comparison.aligned;
+        const {t,text}=await node.evaluate(el=>({t:Number(el.dataset.sessionTime),text:el.innerText}));
+        const grid=analysis.top_laps_comparison.aligned;
         const j=grid.findIndex(v=>v[p+"session_time_s"]>=t),a=grid[j-1],b=grid[j];
         const f=(t-a[p+"session_time_s"])/(b[p+"session_time_s"]-a[p+"session_time_s"]);
-        const values=(await node.innerText()).match(/[\d.]+/g).map(Number);
-        for(const [k,ch] of ["speed","rpm"].entries())assert.ok(Math.abs(values[k]-(a[p+ch]+f*(b[p+ch]-a[p+ch])))<(k?1:.11),"per-lap "+ch);
+        const values=text.match(/[\d.]+/g).map(Number);
+        for(const [k,ch] of ["speed","rpm"].entries()){
+          const expected=a[p+ch]+f*(b[p+ch]-a[p+ch]);
+          assert.ok(Math.abs(values[k]-expected)<(k?1:.11),`L${lap} ${ch} at ${t}: shown ${values[k]}, expected ${expected}`);
+        }
       }
     }
     for(const k of ["entry","middle","exit","after","nextEntry"]){

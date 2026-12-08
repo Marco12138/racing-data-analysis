@@ -1,0 +1,255 @@
+{
+  "source": "866e45157235162ece2dd649111968e02299a3c45e220b446eff0beea1150c49",
+  "clip_hashes": {
+    "/demo/video/sector-1-lap-4.mp4": "aa3249a148ecd5f61127b381c513f67c43e9240182a7147792c23e3fd3102ebb",
+    "/demo/video/sector-1-lap-5.mp4": "ad82ae5c2fcd977e8f99c2cc3a4b5761d6c44cd0a81da95d199c1420181320e7",
+    "/demo/video/sector-2-lap-4.mp4": "87662010dabaecb0ddbd85e9e759aff47887a6b4e32dd5b2f8d39317e9475e37",
+    "/demo/video/sector-2-lap-5.mp4": "64d900fae2faa7745949f3ab8ed431e55648a07409abc35c37a6832c937925fa",
+    "/demo/video/sector-2-lap-6.mp4": "481fe5684ccb9889d491fd0d88f040d26c93e83e52847a1720d9750ee70e3b2a",
+    "/demo/video/sector-3-lap-4.mp4": "0bfdf8eda065a7cc3a8e3a50fc007e8f5c767c2613b6e6dac78eb6839ac75fa5",
+    "/demo/video/sector-3-lap-5.mp4": "29863ad47de60a0777173862eaa720cd11509265bd880a1927996a7c5cbda687",
+    "/demo/video/sector-3-lap-6.mp4": "74dbdaa542790a4b50d0137d689d79a35a22cb1d990cb1063933419c9ab2174d"
+  },
+  "frames": [
+    {
+      "sector": "sector_1",
+      "lap": 4,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-1-lap-4.mp4",
+      "pts": 0.3,
+      "src": "/demo/stills/sector-1-lap-4-entry.jpg"
+    },
+    {
+      "sector": "sector_1",
+      "lap": 4,
+      "phase": "middle",
+      "index": 8,
+      "metres": 33.425896437100114,
+      "clip": "/demo/video/sector-1-lap-4.mp4",
+      "pts": 2.633333,
+      "src": "/demo/stills/sector-1-lap-4-middle.jpg"
+    },
+    {
+      "sector": "sector_1",
+      "lap": 4,
+      "phase": "exit",
+      "index": 15,
+      "metres": 62.076664811757354,
+      "clip": "/demo/video/sector-1-lap-4.mp4",
+      "pts": 4.7,
+      "src": "/demo/stills/sector-1-lap-4-exit.jpg"
+    },
+    {
+      "sector": "sector_1",
+      "lap": 5,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-1-lap-5.mp4",
+      "pts": 0.266667,
+      "src": "/demo/stills/sector-1-lap-5-entry.jpg"
+    },
+    {
+      "sector": "sector_1",
+      "lap": 5,
+      "phase": "middle",
+      "index": 8,
+      "metres": 33.425896437100114,
+      "clip": "/demo/video/sector-1-lap-5.mp4",
+      "pts": 2.6,
+      "src": "/demo/stills/sector-1-lap-5-middle.jpg"
+    },
+    {
+      "sector": "sector_1",
+      "lap": 5,
+      "phase": "exit",
+      "index": 15,
+      "metres": 62.076664811757354,
+      "clip": "/demo/video/sector-1-lap-5.mp4",
+      "pts": 4.7,
+      "src": "/demo/stills/sector-1-lap-5-exit.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 4,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-2-lap-4.mp4",
+      "pts": 0.3,
+      "src": "/demo/stills/sector-2-lap-4-entry.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 4,
+      "phase": "middle",
+      "index": 8,
+      "metres": 34.11956840981351,
+      "clip": "/demo/video/sector-2-lap-4.mp4",
+      "pts": 2.733333,
+      "src": "/demo/stills/sector-2-lap-4-middle.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 4,
+      "phase": "exit",
+      "index": 15,
+      "metres": 63.36491276108222,
+      "clip": "/demo/video/sector-2-lap-4.mp4",
+      "pts": 4.7,
+      "src": "/demo/stills/sector-2-lap-4-exit.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 5,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-2-lap-5.mp4",
+      "pts": 0.266667,
+      "src": "/demo/stills/sector-2-lap-5-entry.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 5,
+      "phase": "middle",
+      "index": 8,
+      "metres": 34.11956840981351,
+      "clip": "/demo/video/sector-2-lap-5.mp4",
+      "pts": 2.7,
+      "src": "/demo/stills/sector-2-lap-5-middle.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 5,
+      "phase": "exit",
+      "index": 15,
+      "metres": 63.36491276108222,
+      "clip": "/demo/video/sector-2-lap-5.mp4",
+      "pts": 4.733333,
+      "src": "/demo/stills/sector-2-lap-5-exit.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 6,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-2-lap-6.mp4",
+      "pts": 0.133333,
+      "src": "/demo/stills/sector-2-lap-6-entry.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 6,
+      "phase": "middle",
+      "index": 8,
+      "metres": 34.11956840981351,
+      "clip": "/demo/video/sector-2-lap-6.mp4",
+      "pts": 2.633333,
+      "src": "/demo/stills/sector-2-lap-6-middle.jpg"
+    },
+    {
+      "sector": "sector_2",
+      "lap": 6,
+      "phase": "exit",
+      "index": 15,
+      "metres": 63.36491276108222,
+      "clip": "/demo/video/sector-2-lap-6.mp4",
+      "pts": 4.633333,
+      "src": "/demo/stills/sector-2-lap-6-exit.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 4,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-3-lap-4.mp4",
+      "pts": 0.3,
+      "src": "/demo/stills/sector-3-lap-4-entry.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 4,
+      "phase": "middle",
+      "index": 8,
+      "metres": 32.564257417247745,
+      "clip": "/demo/video/sector-3-lap-4.mp4",
+      "pts": 2.433333,
+      "src": "/demo/stills/sector-3-lap-4-middle.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 4,
+      "phase": "exit",
+      "index": 16,
+      "metres": 65.12851483449549,
+      "clip": "/demo/video/sector-3-lap-4.mp4",
+      "pts": 4.7,
+      "src": "/demo/stills/sector-3-lap-4-exit.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 5,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-3-lap-5.mp4",
+      "pts": 0.266667,
+      "src": "/demo/stills/sector-3-lap-5-entry.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 5,
+      "phase": "middle",
+      "index": 8,
+      "metres": 32.564257417247745,
+      "clip": "/demo/video/sector-3-lap-5.mp4",
+      "pts": 2.466667,
+      "src": "/demo/stills/sector-3-lap-5-middle.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 5,
+      "phase": "exit",
+      "index": 16,
+      "metres": 65.12851483449549,
+      "clip": "/demo/video/sector-3-lap-5.mp4",
+      "pts": 4.7,
+      "src": "/demo/stills/sector-3-lap-5-exit.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 6,
+      "phase": "entry",
+      "index": 0,
+      "metres": 0.0,
+      "clip": "/demo/video/sector-3-lap-6.mp4",
+      "pts": 0.166667,
+      "src": "/demo/stills/sector-3-lap-6-entry.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 6,
+      "phase": "middle",
+      "index": 8,
+      "metres": 32.564257417247745,
+      "clip": "/demo/video/sector-3-lap-6.mp4",
+      "pts": 2.333333,
+      "src": "/demo/stills/sector-3-lap-6-middle.jpg"
+    },
+    {
+      "sector": "sector_3",
+      "lap": 6,
+      "phase": "exit",
+      "index": 16,
+      "metres": 65.12851483449549,
+      "clip": "/demo/video/sector-3-lap-6.mp4",
+      "pts": 4.566667,
+      "src": "/demo/stills/sector-3-lap-6-exit.jpg"
+    }
+  ]
+}

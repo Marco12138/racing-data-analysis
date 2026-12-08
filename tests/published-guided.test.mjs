@@ -11,12 +11,37 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 mkdirSync(`${root}/tmp`, { recursive: true });
 const dir = mkdtempSync(`${root}/tmp/published-guide-test-`);
 execFileSync(`${root}/node_modules/.bin/esbuild`, [`${root}/tests/fixtures/published-guided-entry.tsx`, "--bundle", "--format=esm", "--platform=node", "--jsx=automatic", "--external:react", "--external:react-dom", "--external:lucide-react", "--external:recharts", `--outfile=${dir}/entry.mjs`], { stdio: "pipe" });
-const { PublishedGuideTest, publishedCoachEvidence, coachObservation, loadPublishedCoach, cornerTelemetryTime, cornerChannelAt, publishedPlaybackBounds, recommendedGates } = await import(pathToFileURL(`${dir}/entry.mjs`).href);
+const { PublishedGuideTest, publishedCoachEvidence, coachObservation, loadPublishedCoach, cornerTelemetryTime, cornerChannelAt, publishedPlaybackBounds, recommendedGates, publishedStillPair } = await import(pathToFileURL(`${dir}/entry.mjs`).href);
 after(() => rmSync(dir, { recursive: true, force: true }));
 const source = readFileSync(`${root}/public/demo/reviewed-real-session.json`, "utf8");
 const analysis = JSON.parse(source).analysis;
 const evidence = JSON.parse(readFileSync(`${root}/public/demo/coach-evidence.json`, "utf8"));
 const data = { analysis, review: analysis.video_review, evidence };
+test("still pairs bind both independently timed gates to approved source clips; GPS flags suppress the pair", () => {
+  const index = JSON.parse(readFileSync(`${root}/frontend/lib/publishedStillIndex.json`, "utf8"));
+  for (const [url, sha] of Object.entries(index.clip_hashes))
+    assert.equal(createHash("sha256").update(readFileSync(`${root}/public${url}`)).digest("hex"), sha);
+  const seen = new Set();
+  for (const s of evidence.sections) for (const pair of [[4,5],[6,4],[5,6],[5,4]]) for (const phase of ["entry","middle","exit"]) {
+    const hits = publishedStillPair(data, s, pair, phase);
+    if (s.id === "sector_1" && pair.includes(6)) { assert.equal(hits, null); continue; }
+    assert.deepEqual(hits.map(h => h.row.lap), pair);
+    assert.equal(hits[0].point.distance_m, hits[1].point.distance_m);
+    for (const h of hits) {
+      assert.equal(h.frame.src, h.frame.clip.replace("/video/", "/stills/").replace(".mp4", "-"+phase+".jpg"));
+      assert.ok(index.clip_hashes[h.frame.clip]);
+      const jpg = readFileSync(`${root}/public${h.frame.src}`);
+      assert.equal(jpg.readUInt16BE(0), 0xffd8); seen.add(h.frame.src);
+    }
+  }
+  assert.equal(seen.size, 24);
+  const s = evidence.sections[1];
+  assert.equal(publishedStillPair(data, s, [4,4], "exit"), null);
+  assert.equal(publishedStillPair({...data,evidence:{...evidence,source_sha256:"mismatch"}}, s, [4,5], "exit"), null);
+  const changed = structuredClone(s);
+  changed.result.laps.find(r=>r.lap===5).spatial_profile.points[0].session_time_s += .25;
+  assert.equal(publishedStillPair(data, changed, [4,5], "entry"), null);
+});
 const render = (step, locale = "zh") => renderToStaticMarkup(createElement(PublishedGuideTest, { locale, data, step }));
 function sectorTwoGates(){
   const section=evidence.sections[1],result=section.result,src=result.laps.find(r=>r.lap===result.source_lap);
