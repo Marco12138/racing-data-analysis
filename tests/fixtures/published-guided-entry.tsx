@@ -5,6 +5,7 @@ import type { ReviewStep } from "../../frontend/lib/guidedReview";
 export { publishedCoachEvidence, loadPublishedCoach } from "../../frontend/lib/publishedCoach";
 export { coachObservation } from "../../frontend/lib/recommendedCoach";
 export { recommendedGates } from "../../frontend/lib/recommendedGates";
+export { publishedStillPair } from "../../frontend/lib/publishedCornerStills";
 export { cornerTelemetryTime, cornerChannelAt } from "../../frontend/lib/selectedCorner";
 export { publishedPlaybackBounds } from "../../frontend/lib/publishedVideoReview";
 export { coachTrajectory, driverTrajectory, trajectoryAt,replayFrame } from "../../frontend/lib/cornerTrajectory";
